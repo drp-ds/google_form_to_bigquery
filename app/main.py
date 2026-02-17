@@ -2,11 +2,13 @@ from flask import Flask, request, jsonify
 from app.processors.questionaire import QuestionnaireProcessor
 from app.utils.auth import check_auth
 from dotenv import load_dotenv
+import logging
 
 load_dotenv()
 
 app = Flask(__name__)
 
+@app.route("/ingest", methods=["POST"])
 @app.route("/ingest", methods=["POST"])
 def ingest():
 
@@ -20,26 +22,32 @@ def ingest():
 
     department = payload.get("department")
     data = payload.get("data")
+    metadata = payload.get("metadata", {})
 
     if not department or data is None:
         return jsonify({"error": "Missing department or data"}), 400
 
     # Normalize to list
     if isinstance(data, dict):
-        rows = [data]          # single row
+        rows = [data]
     elif isinstance(data, list):
-        rows = data            # batch
+        rows = data
     else:
         return jsonify({"error": "Invalid data format"}), 400
 
     try:
         processor = QuestionnaireProcessor(department)
-        processor.process(rows)
+        processor.process(rows, metadata)
+
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        logging.exception("Processing failed")
+        return jsonify({"error": "Internal server error"}), 500
 
     return jsonify({
         "status": "success",
-        "rows_processed": len(rows)
+        "rows_received": len(rows)
     })
 

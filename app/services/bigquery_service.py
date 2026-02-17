@@ -25,7 +25,19 @@ class BigQueryService:
         schema.append(bigquery.SchemaField("question", "STRING"))
         schema.append(bigquery.SchemaField("answer", "STRING"))
 
+        # Metadata columns
+        schema.append(bigquery.SchemaField("quiz_name", "STRING"))
+        schema.append(bigquery.SchemaField("data_source", "STRING"))
+        schema.append(bigquery.SchemaField("ingested_at", "TIMESTAMP"))
+
         table = bigquery.Table(self.table_id, schema=schema)
+
+        # Partition by ingested_at
+        table.time_partitioning = bigquery.TimePartitioning(
+            type_=bigquery.TimePartitioningType.DAY,
+            field="ingested_at"
+        )
+        
         self.client.create_table(table)
 
     def insert(self, df):

@@ -15,14 +15,17 @@ class QuestionnaireProcessor:
 
         self.schema = SCHEMA_REGISTRY[department]()
         self.fixed_mapping = self.schema.fixed_column_mapping()
-        self.department = department
         self.fixed_cols = list(self.fixed_mapping.values())
+        self.department = department
         self.table_name = self.schema.table_name()
 
         self.bq = BigQueryService(self.table_name)
         self.logger = LoggingService()
 
-    def transform(self, df):
+
+    def transform(self, data, metadata):
+
+        df = pd.DataFrame(data)
 
         # Rename raw → standardized
         df = df.rename(columns=self.fixed_mapping)
@@ -40,27 +43,27 @@ class QuestionnaireProcessor:
             value_name="answer"
         )
 
-        return df_long[df_long["answer"].notnull()]
-    
+        # Metadata enrichment
+        df_long["quiz_name"] = metadata.get("quiz_name")
+        df_long["data_source"] = metadata.get("source")
+        df_long["ingested_at"] = pd.Timestamp.utcnow()
 
-    def process(self, data):
+        return df_long[df_long["answer"].notnull()]
+        
+
+    def process(self, data, metadata):
 
         request_id = str(uuid.uuid4())
         logging.info(f"[{request_id}] Processing started")
-
-        self.bq.ensure_table(self.fixed_cols)
 
         try:
             if not isinstance(data, list):
                 data = [data]
 
-            # transform
-            df = self.transform(data)
+            df = self.transform(data, metadata)
 
-            # load
             self.bq.insert(df)
 
-            # log success
             self.logger.log(
                 department=self.department,
                 table_name=self.table_name,
@@ -85,6 +88,7 @@ class QuestionnaireProcessor:
             )
 
             raise
+
 
     # def process(self, rows):
     #     df = pd.DataFrame(rows)
