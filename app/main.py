@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify
-from app.processors.questionaire import QuestionnaireProcessor
-from app.utils.auth import check_auth
+from processors.questionaire import QuestionnaireProcessor
+from utils.auth import check_auth
 from dotenv import load_dotenv
 import logging
 
@@ -8,7 +8,6 @@ load_dotenv()
 
 app = Flask(__name__)
 
-@app.route("/ingest", methods=["POST"])
 @app.route("/ingest", methods=["POST"])
 def ingest():
 
@@ -50,4 +49,8 @@ def ingest():
         "status": "success",
         "rows_received": len(rows)
     })
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080, debug=True)
 

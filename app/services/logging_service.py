@@ -1,11 +1,11 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 from services.bigquery_service import BigQueryService
 
 class LoggingService:
 
     def __init__(self):
-        self.bq = BigQueryService("logging.ingestion_logs")
+        self.bq = BigQueryService("questionnaire_extraction_state")
 
     def log(
         self,
@@ -20,7 +20,7 @@ class LoggingService:
             request_id = str(uuid.uuid4())
 
         row = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "department": department,
             "table_name": table_name,
             "rows_processed": rows_processed,

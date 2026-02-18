@@ -1,5 +1,6 @@
-from .training_schema import TrainingSchema
+from .training_schema import TrainingSchema, AnimalFarmSchema
 
 SCHEMA_REGISTRY = {
-    "training": TrainingSchema
+    "training": TrainingSchema,
+    "animal_farm": AnimalFarmSchema
 }

@@ -3,7 +3,7 @@ from .base_schema import BaseSchema
 
 class TrainingSchema(BaseSchema):
 
-    def fixed_columns_mapping(self):
+    def fixed_column_mapping(self):
         return {
             "Timestamp": "submitted_at",
             "Email Address": "email",
@@ -16,3 +16,15 @@ class TrainingSchema(BaseSchema):
 
     def table_name(self):
         return "training_questionnaires"
+    
+class AnimalFarmSchema(BaseSchema):
+
+    def fixed_column_mapping(self):
+        return {
+            "Timestamp": "submitted_at",
+            "ชื่อลูกค้า": "customer_name",
+            "เบอร์ลูกค้า": "customer_phone"
+        }
+
+    def table_name(self):
+        return "animal_farm_questionnaires"

@@ -4,8 +4,8 @@ from abc import ABC, abstractmethod
 class BaseSchema(ABC):
 
     @abstractmethod
-    def fixed_columns(self):
-        """Return fixed columns list"""
+    def fixed_column_mapping(self):
+        """Return mapping of raw column -> standardized column"""
         pass
 
     @abstractmethod

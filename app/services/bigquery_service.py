@@ -1,5 +1,7 @@
 from google.cloud import bigquery
 import os 
+import json
+import pandas as pd
 
 
 class BigQueryService:
@@ -41,9 +43,32 @@ class BigQueryService:
         self.client.create_table(table)
 
     def insert(self, df):
+        # Make a copy and sanitize types so Arrow can convert the DataFrame
+        df = df.copy()
+
+        # Ensure ingested_at is a pandas datetime (naive UTC) or python datetime
+        if "ingested_at" in df.columns:
+            try:
+                df["ingested_at"] = pd.to_datetime(df["ingested_at"]) 
+            except Exception:
+                # fallback: leave as-is and let BigQuery client surface errors
+                pass
+
+        # Convert any dict/list objects to JSON strings (Arrow can't handle nested Python objects)
+        for col in df.columns:
+            if df[col].dtype == object:
+                if df[col].apply(lambda x: isinstance(x, (dict, list))).any():
+                    df[col] = df[col].apply(lambda x: json.dumps(x) if isinstance(x, (dict, list)) else x)
+
         job = self.client.load_table_from_dataframe(
             df,
             self.table_id,
             job_config=bigquery.LoadJobConfig(write_disposition="WRITE_APPEND")
         )
         job.result()
+
+    def insert_rows(self, rows: list[dict]):
+        errors = self.client.insert_rows_json(self.table_id, rows)
+
+        if errors:
+            raise Exception(f"BigQuery insert errors: {errors}")
