@@ -1,8 +1,10 @@
+import logging
 from google.cloud import bigquery
 import os 
 import json
 import pandas as pd
 
+logger = logging.getLogger(__name__)
 
 class BigQueryService:
 
@@ -15,22 +17,33 @@ class BigQueryService:
     def ensure_table(self, fixed_cols):
         try:
             self.client.get_table(self.table_id)
+            logger.info("Table already exists. No action taken.")
             return
         except Exception:
+            logger.info(f"Table does not exist. Creating new table {self.table_id}.")
             pass
 
-        schema = []
+        schema = [bigquery.SchemaField(col, "STRING") for col in fixed_cols]
+        schema.extend([
+                bigquery.SchemaField("question", "STRING"),
+                bigquery.SchemaField("answer", "STRING"),
+                bigquery.SchemaField("quiz_name", "STRING"),
+                bigquery.SchemaField("data_source", "STRING"),
+                bigquery.SchemaField("ingested_at", "TIMESTAMP"),
+            ])
 
-        for col in fixed_cols:
-            schema.append(bigquery.SchemaField(col, "STRING"))
+        # schema = []
 
-        schema.append(bigquery.SchemaField("question", "STRING"))
-        schema.append(bigquery.SchemaField("answer", "STRING"))
+        # for col in fixed_cols:
+        #     schema.append(bigquery.SchemaField(col, "STRING"))
 
-        # Metadata columns
-        schema.append(bigquery.SchemaField("quiz_name", "STRING"))
-        schema.append(bigquery.SchemaField("data_source", "STRING"))
-        schema.append(bigquery.SchemaField("ingested_at", "TIMESTAMP"))
+        # schema.append(bigquery.SchemaField("question", "STRING"))
+        # schema.append(bigquery.SchemaField("answer", "STRING"))
+
+        # # Metadata columns
+        # schema.append(bigquery.SchemaField("quiz_name", "STRING"))
+        # schema.append(bigquery.SchemaField("data_source", "STRING"))
+        # schema.append(bigquery.SchemaField("ingested_at", "TIMESTAMP"))
 
         table = bigquery.Table(self.table_id, schema=schema)
 
@@ -40,26 +53,13 @@ class BigQueryService:
             field="ingested_at"
         )
         
+        table.clustering_fields = ["quiz_name"]
+        
         self.client.create_table(table)
+        logger.info(f"Table {self.table_id} created successfully.")
 
     def insert(self, df):
-        # Make a copy and sanitize types so Arrow can convert the DataFrame
-        df = df.copy()
-
-        # Ensure ingested_at is a pandas datetime (naive UTC) or python datetime
-        if "ingested_at" in df.columns:
-            try:
-                df["ingested_at"] = pd.to_datetime(df["ingested_at"]) 
-            except Exception:
-                # fallback: leave as-is and let BigQuery client surface errors
-                pass
-
-        # Convert any dict/list objects to JSON strings (Arrow can't handle nested Python objects)
-        for col in df.columns:
-            if df[col].dtype == object:
-                if df[col].apply(lambda x: isinstance(x, (dict, list))).any():
-                    df[col] = df[col].apply(lambda x: json.dumps(x) if isinstance(x, (dict, list)) else x)
-
+      
         job = self.client.load_table_from_dataframe(
             df,
             self.table_id,

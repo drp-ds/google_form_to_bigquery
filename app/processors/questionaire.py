@@ -62,6 +62,9 @@ class QuestionnaireProcessor:
 
             df = self.transform(data, metadata)
 
+            # Ensure the destination table exists (with partitioning) before loading
+            self.bq.ensure_table(self.fixed_cols)
+
             self.bq.insert(df)
 
             self.logger.log(
