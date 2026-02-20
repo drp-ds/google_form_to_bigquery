@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import uuid
-from services.bigquery_service import BigQueryService
+from .bigquery_service import BigQueryService
 
 class LoggingService:
 

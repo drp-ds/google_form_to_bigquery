@@ -1,6 +1,6 @@
-from schemas import SCHEMA_REGISTRY
-from services.bigquery_service import BigQueryService
-from services.logging_service import LoggingService
+from ..schemas import SCHEMA_REGISTRY
+from ..services.bigquery_service import BigQueryService
+from ..services.logging_service import LoggingService
 import logging
 import uuid
 import pandas as pd

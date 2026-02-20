@@ -32,19 +32,6 @@ class BigQueryService:
                 bigquery.SchemaField("ingested_at", "TIMESTAMP"),
             ])
 
-        # schema = []
-
-        # for col in fixed_cols:
-        #     schema.append(bigquery.SchemaField(col, "STRING"))
-
-        # schema.append(bigquery.SchemaField("question", "STRING"))
-        # schema.append(bigquery.SchemaField("answer", "STRING"))
-
-        # # Metadata columns
-        # schema.append(bigquery.SchemaField("quiz_name", "STRING"))
-        # schema.append(bigquery.SchemaField("data_source", "STRING"))
-        # schema.append(bigquery.SchemaField("ingested_at", "TIMESTAMP"))
-
         table = bigquery.Table(self.table_id, schema=schema)
 
         # Partition by ingested_at
