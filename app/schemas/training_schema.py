@@ -5,17 +5,16 @@ class TrainingSchema(BaseSchema):
 
     def fixed_column_mapping(self):
         return {
-            "Timestamp": "submitted_at",
-            "Email Address": "email",
+            "ประทับเวลา": "submitted_at",
+            "ที่อยู่อีเมล": "email",
             "รหัสพนักงาน": "employee_id",
-            "ชื่อเล่น": "nickname",
-            "ชื่อ-นามสกุล": "full_name",
-            "ตำแหน่งงาน": "position",
-            "ประจำสาขา": "branch",
+            "ชื่อเล่น (ภาษาไทย)": "nickname",
+            "ตำแหน่ง": "position",
+            "สาขา": "branch",
         }
 
     def table_name(self):
-        return "training_questionnaires"
+        return "training_ba_questionnaires"
     
 class AnimalFarmSchema(BaseSchema):
 
